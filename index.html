@@ -177,6 +177,7 @@ input.t{width:100%;border:1px solid var(--line);background:var(--card);border-ra
   <button id="fileChip" class="chip">Sin archivo</button>
   <span id="sync" class="dot" title="Sincronización"></span>
   <button id="btnUser" class="icon hidden" aria-label="Usuario">👤</button>
+  <button id="btnHelp" class="icon" aria-label="Manual de uso" data-act="help">📖</button>
   <button id="btnSettings" class="icon" aria-label="Ajustes">⚙</button>
 </header>
 
@@ -210,6 +211,7 @@ input.t{width:100%;border:1px solid var(--line);background:var(--card);border-ra
     <p id="lgMsg" class="muted" style="color:var(--bad)"></p>
     <button class="btn" type="button" data-act="recover" style="border:0;background:none;color:var(--brand);margin-top:0">¿Olvidaste tu clave? (administradores)</button>
     <p class="muted">Operarios: pide al administrador que te cambie la clave.</p>
+    <button class="btn" type="button" data-act="help" style="margin-top:4px">📖 Manual de uso</button>
   </section>
 
   <!-- primera vez: crear el administrador -->
@@ -1801,6 +1803,16 @@ async function openFiles(){
   } catch(e){ $('#histList').textContent = 'No se pudo leer el historial: ' + e.message; }
 }
 
+function openHelp(){
+  const r = Auth.session?.role;
+  const role = r ? ({ super: 'super-administrador', admin: 'administrador' }[r] || 'operario') : '';
+  openSheet(`<h3>Manual de uso <button data-act="close">✕</button></h3>
+    <p class="muted">Guía paso a paso de la app, separada por tipo de usuario: operario, administrador y super-administrador. También funciona sin señal una vez abierto.</p>
+    ${role ? `<p class="muted">Tú entras como <b>${role}</b>. ${role === 'operario' ? 'Lee las secciones 1, 2, 3, 6 y 7.' : role === 'administrador' ? 'Lee también la sección 4.' : 'Lee también las secciones 4 y 5.'}</p>` : ''}
+    <a class="btn primary" href="manual.pdf" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">📖 Leer el manual</a>
+    <a class="btn" href="manual.pdf" download="Manual de uso - Escaner VIN.pdf" style="display:block;text-align:center;text-decoration:none">⬇ Descargar PDF</a>`);
+}
+
 function openSettings(){
   // operario (o antes de iniciar sesión): solo preferencias de este celular
   if(S.mode === 'graph' && !isAdmin()){
@@ -2170,6 +2182,7 @@ document.addEventListener('click', async ev => {
   else if(a === 'upload'){ if(isAdmin()) $('#fileUpload').click(); else toast('Solo el administrador puede subir manifiestos'); }
   else if(a === 'users'){ openUsers(); }
   else if(a === 'recover'){ openRecovery(1); }
+  else if(a === 'help'){ openHelp(); }
   else if(a === 'mymail'){
     const m = prompt('Tu correo de recuperación:', sessionUser()?.email || ''); if(m == null) return;
     if(!validMail(m)) return toast('El correo no es válido');

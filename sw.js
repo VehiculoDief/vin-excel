@@ -1,6 +1,6 @@
 // Service worker: la app abre aunque no haya señal (el Excel de OneDrive sí necesita internet).
-const CACHE = 'vin-v2';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './msal-browser.min.js'];
+const CACHE = 'vin-v3';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './msal-browser.min.js', './manual.pdf'];
 const LIB_HOSTS = ['cdn.jsdelivr.net'];
 const okToCache = r => r && (r.ok || r.type === 'opaque');
 
