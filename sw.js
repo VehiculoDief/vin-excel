@@ -1,5 +1,5 @@
 // Service worker: la app abre aunque no haya señal (el Excel de OneDrive sí necesita internet).
-const CACHE = 'vin-v3';
+const CACHE = 'vin-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './msal-browser.min.js', './manual.pdf'];
 const LIB_HOSTS = ['cdn.jsdelivr.net'];
 const okToCache = r => r && (r.ok || r.type === 'opaque');
@@ -12,6 +12,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
+  if (u.origin === location.origin && u.pathname.includes('/videos/')) return;   // videos: directo de la red (pesan y se piden por partes)
   if (u.origin === location.origin) {
     // la app: red primero (para recibir actualizaciones), caché si no hay señal
     e.respondWith(fetch(e.request).then(r => {

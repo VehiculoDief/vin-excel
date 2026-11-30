@@ -1806,11 +1806,32 @@ async function openFiles(){
 function openHelp(){
   const r = Auth.session?.role;
   const role = r ? ({ super: 'super-administrador', admin: 'administrador' }[r] || 'operario') : '';
-  openSheet(`<h3>Manual de uso <button data-act="close">✕</button></h3>
+  openSheet(`<h3>Manual y videos <button data-act="close">✕</button></h3>
     <p class="muted">Guía paso a paso de la app, separada por tipo de usuario: operario, administrador y super-administrador. También funciona sin señal una vez abierto.</p>
     ${role ? `<p class="muted">Tú entras como <b>${role}</b>. ${role === 'operario' ? 'Lee las secciones 1, 2, 3, 6 y 7.' : role === 'administrador' ? 'Lee también la sección 4.' : 'Lee también las secciones 4 y 5.'}</p>` : ''}
     <a class="btn primary" href="manual.pdf" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">📖 Leer el manual</a>
-    <a class="btn" href="manual.pdf" download="Manual de uso - Escaner VIN.pdf" style="display:block;text-align:center;text-decoration:none">⬇ Descargar PDF</a>`);
+    <a class="btn" href="manual.pdf" download="Manual de uso - Escaner VIN.pdf" style="display:block;text-align:center;text-decoration:none">⬇ Descargar PDF</a>
+    <div class="sec">Videos cortos (con voz)</div>
+    <ul class="list">${VIDEOS.map((v, i) => `<li data-act="video" data-v="${i}" style="cursor:pointer">
+      <div class="grow"><div style="font-weight:600">${i + 1}. ${esc(v.t)}</div><div class="meta">${esc(v.who)} · ${v.s} s</div></div><span class="btn sm">▶ Ver</span></li>`).join('')}</ul>`);
+}
+const VIDEOS = [
+  { f: '01-login',     t: 'Iniciar sesión y conocer la pantalla',         who: 'Todos',            s: 53 },
+  { f: '02-ingreso',   t: 'Registrar un ingreso',                         who: 'Todos',            s: 56 },
+  { f: '03-salida',    t: 'Registrar una salida con cigüeña',             who: 'Todos',            s: 56 },
+  { f: '04-corregir',  t: 'Corregir un error y ver el resumen',           who: 'Todos',            s: 38 },
+  { f: '05-admin',     t: 'Manifiestos, custodia y reportes',             who: 'Administradores',  s: 50 },
+  { f: '06-usuarios',  t: 'Usuarios y cigüeñas',                          who: 'Administradores',  s: 47 },
+  { f: '07-recuperar', t: 'Recuperar la clave por correo',                who: 'Administradores',  s: 34 },
+  { f: '08-super',     t: 'Super-administrador',                          who: 'Super-admin',      s: 32 }
+];
+function openVideo(i){
+  const v = VIDEOS[i], src = `videos/${v.f}.mp4`;
+  openSheet(`<h3>${i + 1}. ${esc(v.t)} <button data-act="close">✕</button></h3>
+    <video src="${src}" controls playsinline autoplay preload="metadata" style="width:100%;max-height:70vh;border-radius:12px;background:#000"></video>
+    <p class="muted">Sube el volumen: el video tiene voz. Necesita internet (no se guarda en el celular).</p>
+    <a class="btn" href="${src}" download="${esc(`${i + 1} - ${v.t}.mp4`)}" style="display:block;text-align:center;text-decoration:none">⬇ Descargar video</a>
+    <button class="btn" data-act="help">← Volver al manual y videos</button>`);
 }
 
 function openSettings(){
@@ -2183,6 +2204,7 @@ document.addEventListener('click', async ev => {
   else if(a === 'users'){ openUsers(); }
   else if(a === 'recover'){ openRecovery(1); }
   else if(a === 'help'){ openHelp(); }
+  else if(a === 'video'){ openVideo(+t.dataset.v); }
   else if(a === 'mymail'){
     const m = prompt('Tu correo de recuperación:', sessionUser()?.email || ''); if(m == null) return;
     if(!validMail(m)) return toast('El correo no es válido');
